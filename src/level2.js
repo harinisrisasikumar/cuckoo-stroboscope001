@@ -231,3 +231,119 @@
         ctx.fillRect(ch.x, ch.topY, ch.width, ch.bottomY - ch.topY);
         ctx.strokeStyle = "#4d331d";
         ctx.lineWidth = 1.5;
+        ctx.strokeRect(ch.x, ch.topY, ch.width, ch.bottomY - ch.topY);
+
+        ctx.fillStyle = "#b84432";
+        const stripeStep = 10;
+        for (let y = ch.topY + 4; y < ch.bottomY - 6; y += stripeStep) {
+          if (y + 5 > ch.gapY && y < ch.gapY + ch.gapH) continue;
+          ctx.fillRect(ch.x + 4, y, ch.width - 8, 4);
+        }
+
+        ctx.fillStyle = "#8a5a2b";
+        ctx.fillRect(ch.x - 2, ch.gapY, ch.width + 4, ch.gapH);
+        ctx.strokeStyle = "#9ef0ff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ch.x - 2, ch.gapY, ch.width + 4, ch.gapH);
+      }
+
+      const goal = this.getGoalPosition(width, height);
+      const unlocked = this.areSubObjectivesDone(stroboscope);
+      const pulse = (Math.sin(this.time * 4.5) + 1) * 0.5;
+
+      if (unlocked) {
+        const glow = ctx.createRadialGradient(
+          goal.x,
+          goal.y,
+          4,
+          goal.x,
+          goal.y,
+          goal.radius * 1.9
+        );
+        glow.addColorStop(0, `rgba(126, 232, 255, ${0.35 + pulse * 0.2})`);
+        glow.addColorStop(1, "rgba(126, 232, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(goal.x, goal.y, goal.radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(goal.x, goal.y, goal.radius, goal.radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = unlocked ? "#2f6b73" : "#3a281a";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = unlocked ? "#9ef0ff" : "#8a642e";
+      ctx.stroke();
+
+      if (isPlaying) {
+        ctx.fillStyle = unlocked ? "#9ef0ff" : "rgba(235, 220, 190, 0.72)";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(
+          unlocked ? "GOAL UNLOCKED" : "CUCKOO GOAL",
+          goal.x,
+          goal.y - goal.radius * 0.55 - 4
+        );
+      }
+
+      // Draw faster moving cuckoo-weight obstacles
+      const weights = this.getWeightPositions(width, height);
+      for (const w of weights) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y + 4, w.radius * 0.9, w.radius * 0.38, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(138, 118, 86, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(w.anchorX, height * 0.16);
+        ctx.lineTo(w.x, w.y - w.radius * 1.4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const wGrad = ctx.createLinearGradient(w.x - w.radius, w.y - w.radius, w.x + w.radius, w.y);
+        wGrad.addColorStop(0, "#e5b85c");
+        wGrad.addColorStop(0.5, "#8f4e24");
+        wGrad.addColorStop(1, "#3d1e0d");
+        ctx.fillStyle = wGrad;
+        ctx.strokeStyle = "#241409";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y - w.radius * 0.65, w.radius * 0.62, w.radius * 1.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(w.x, w.y - w.radius * 1.65, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffe27a";
+        ctx.fill();
+      }
+
+      if (isPlaying && this.feedback) {
+        const progress = this.feedback.timer / this.feedback.duration;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - Math.pow(progress, 1.8));
+        ctx.fillStyle = this.feedback.color;
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 5;
+        ctx.fillText(
+          this.feedback.text,
+          this.feedback.x,
+          this.feedback.y - progress * 22
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  CuckooGame.Level2 = Level2;
+})();
