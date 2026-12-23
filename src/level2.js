@@ -114,3 +114,120 @@
         };
       });
     }
+
+    update(dt, width, height, player, stroboscope) {
+      this.time += dt;
+      if (!this.completed) {
+        this.elapsedPlayTime += dt;
+      }
+
+      if (this.hazardCooldown > 0) {
+        this.hazardCooldown = Math.max(0, this.hazardCooldown - dt);
+      }
+
+      if (this.feedback) {
+        this.feedback.timer += dt;
+        if (this.feedback.timer >= this.feedback.duration) {
+          this.feedback = null;
+        }
+      }
+
+      if (!player || !player.initialized || this.completed || this.failed) return null;
+
+      let tookHit = false;
+
+      // Safe crossing gaps vs hazard channels
+      const channels = this.getChannelRects(width, height);
+      const footHalfW = 10;
+
+      for (const ch of channels) {
+        const overlapsX =
+          player.x + footHalfW > ch.x && player.x - footHalfW < ch.x + ch.width;
+        if (!overlapsX) continue;
+
+        const inSafeGap =
+          player.y >= ch.gapY + 4 && player.y <= ch.gapY + ch.gapH - 4;
+
+        if (!inSafeGap && this.hazardCooldown <= 0) {
+          this.hazardCooldown = 0.7;
+          this.lives = Math.max(0, this.lives - 1);
+          tookHit = true;
+          player.x = ch.x - footHalfW - 8;
+          player.vx = -135;
+          this.feedback = {
+            text: "USE SAFE CROSSING GAP!",
+            color: "#ff8c78",
+            x: ch.x + ch.width * 0.5,
+            y: player.y - 48,
+            timer: 0,
+            duration: 1.0,
+          };
+          break;
+        }
+      }
+
+      // Moving cuckoo-weight obstacles (dash grants safe pass-through)
+      const isDashing = typeof player.isDashing === "function" && player.isDashing();
+      if (!tookHit && !isDashing && this.hazardCooldown <= 0) {
+        const weights = this.getWeightPositions(width, height);
+        for (const w of weights) {
+          const dist = Math.hypot(player.x - w.x, player.y - w.y);
+          if (dist < w.radius + 14) {
+            this.hazardCooldown = 0.7;
+            this.lives = Math.max(0, this.lives - 1);
+            tookHit = true;
+            const pushDir = player.x <= w.x ? -1 : 1;
+            player.x += pushDir * 30;
+            player.vx = pushDir * 175;
+            this.feedback = {
+              text: "CUCKOO WEIGHT! (SHIFT TO DASH)",
+              color: "#ff9e7d",
+              x: w.x,
+              y: w.y - 46,
+              timer: 0,
+              duration: 1.05,
+            };
+            break;
+          }
+        }
+      }
+
+      if (this.lives <= 0) {
+        this.failed = true;
+        return { failed: true, hit: tookHit };
+      }
+
+      // Goal pedestal check
+      const goal = this.getGoalPosition(width, height);
+      const distToGoal = Math.hypot(player.x - goal.x, player.y - goal.y);
+      if (distToGoal <= goal.radius + 14) {
+        if (this.areSubObjectivesDone(stroboscope)) {
+          this.completed = true;
+          return { completed: true, hit: tookHit };
+        }
+        if (this.hazardCooldown <= 0) {
+          this.hazardCooldown = 0.9;
+          this.feedback = {
+            text: "COMPLETE LEVEL 2 OBJECTIVES!",
+            color: "#f5c451",
+            x: goal.x - 45,
+            y: goal.y - 54,
+            timer: 0,
+            duration: 1.1,
+          };
+        }
+      }
+
+      return tookHit ? { hit: true } : null;
+    }
+
+    render(ctx, width, height, stroboscope, isPlaying) {
+      const channels = this.getChannelRects(width, height);
+
+      ctx.save();
+
+      for (const ch of channels) {
+        ctx.fillStyle = "#120b07";
+        ctx.fillRect(ch.x, ch.topY, ch.width, ch.bottomY - ch.topY);
+        ctx.strokeStyle = "#4d331d";
+        ctx.lineWidth = 1.5;
