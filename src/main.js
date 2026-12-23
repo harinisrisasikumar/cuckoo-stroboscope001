@@ -446,3 +446,226 @@
 
     canvas.addEventListener("pointerdown", () => {
       if (state.screen === "playing" && pendulum) {
+        triggerPendulumStrike();
+      }
+    });
+  }
+
+  /**
+   * Synchronizes the backing store resolution with the CSS display size
+   * and devicePixelRatio for sharp rendering on HiDPI displays.
+   */
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.floor(rect.width));
+    const height = Math.max(1, Math.floor(rect.height));
+
+    if (
+      viewport.width === width &&
+      viewport.height === height &&
+      viewport.dpr === dpr
+    ) {
+      return;
+    }
+
+    const prevWidth = viewport.width;
+    const prevHeight = viewport.height;
+
+    viewport.width = width;
+    viewport.height = height;
+    viewport.dpr = dpr;
+
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (player) {
+      player.onResize(prevWidth, prevHeight, width, height, environment);
+    }
+  }
+
+  /**
+   * Advances simulation state by delta time (seconds).
+   */
+  function update(dt) {
+    state.elapsed += dt;
+    state.frameCount += 1;
+    state.fpsTimer += dt;
+
+    if (state.fpsTimer >= 0.5) {
+      state.fps = Math.round(state.frameCount / state.fpsTimer);
+      state.frameCount = 0;
+      state.fpsTimer = 0;
+    }
+
+    const isPlaying = state.screen === "playing";
+    const isPaused = state.screen === "paused";
+
+    if (isPaused) {
+      return;
+    }
+
+    if (environment) {
+      environment.update(dt);
+    }
+
+    if (batteries && stroboscope) {
+      batteries.update(dt, isPlaying, stroboscope.strobeHz);
+    }
+
+    if (stroboscope) {
+      const strobePowered = !isPlaying || !batteries || batteries.canUseStrobe();
+      const didFlash = stroboscope.update(dt, strobePowered);
+      if (didFlash && isPlaying && audio) {
+        audio.playStrobeTick();
+      }
+      if (isPlaying) {
+        syncHud();
+      }
+    }
+
+    if (pendulum) {
+      pendulum.update(dt);
+    }
+
+    if (player && isPlaying) {
+      player.update(dt, viewport.width, viewport.height, environment);
+    }
+
+    const activeLevel = getActiveLevel();
+    if (activeLevel && isPlaying) {
+      const levelOutcome = activeLevel.update(
+        dt,
+        viewport.width,
+        viewport.height,
+        player,
+        stroboscope
+      );
+      if (levelOutcome && levelOutcome.hit && audio) {
+        audio.playHit();
+        syncHud();
+      }
+      if (levelOutcome && levelOutcome.failed) {
+        if (audio) audio.playLose();
+        if (ui.loseLevel) ui.loseLevel.textContent = String(state.currentLevel);
+        if (ui.loseScore && pendulum) ui.loseScore.textContent = String(pendulum.score);
+        if (ui.loseTime) ui.loseTime.textContent = `${activeLevel.elapsedPlayTime.toFixed(1)}s`;
+        syncHud();
+        setScreen("lose");
+        return;
+      }
+      if (levelOutcome && levelOutcome.completed) {
+        if (audio) audio.playWin();
+        const isLevel2 = state.currentLevel === 2;
+        if (ui.victoryTitle) {
+          ui.victoryTitle.textContent = isLevel2
+            ? "Level 2 Complete!"
+            : "Level 1 Complete!";
+        }
+        if (ui.victorySubtitle) {
+          ui.victorySubtitle.textContent = isLevel2
+            ? "Master of the Cuckoo Stroboscope"
+            : "Clockwork Synchronized";
+        }
+        if (ui.btnNextLevel) {
+          setPanelVisible(ui.btnNextLevel, !isLevel2);
+        }
+        if (ui.victoryScore && pendulum) {
+          ui.victoryScore.textContent = String(pendulum.score);
+        }
+        if (ui.victoryStreak && pendulum) {
+          ui.victoryStreak.textContent = String(pendulum.bestStreak);
+        }
+        if (ui.victoryTime) {
+          ui.victoryTime.textContent = `${activeLevel.elapsedPlayTime.toFixed(1)}s`;
+        }
+        syncHud();
+        setScreen("victory");
+      }
+    }
+  }
+
+  /**
+   * Renders the current frame to the responsive canvas.
+   */
+  function render() {
+    const { width, height, dpr } = viewport;
+    const isPlaying = state.screen === "playing";
+    const activeLevel = getActiveLevel();
+
+    ctx.clearRect(0, 0, width, height);
+
+    if (environment) {
+      environment.render(ctx, width, height, (entityCtx, w, h) => {
+        if (stroboscope) {
+          stroboscope.render(entityCtx, w, h, isPlaying);
+        }
+        if (activeLevel) {
+          activeLevel.render(entityCtx, w, h, stroboscope, isPlaying);
+        }
+        if (pendulum) {
+          pendulum.render(entityCtx, w, h, player, isPlaying);
+        }
+        if (player && isPlaying) {
+          player.render(entityCtx, w, h);
+        }
+      });
+    } else {
+      if (stroboscope) {
+        stroboscope.render(ctx, width, height, isPlaying);
+      }
+      if (activeLevel) {
+        activeLevel.render(ctx, width, height, stroboscope, isPlaying);
+      }
+      if (pendulum) {
+        pendulum.render(ctx, width, height, player, isPlaying);
+      }
+      if (player && isPlaying) {
+        player.render(ctx, width, height);
+      }
+    }
+
+    // Subtle viewport diagnostics in bottom-left
+    ctx.fillStyle = "rgba(215, 200, 175, 0.55)";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(
+      `${width}x${height} | DPR ${dpr.toFixed(2)} | ${state.fps} FPS`,
+      16,
+      height - 14
+    );
+  }
+
+  function loop(timestamp) {
+    if (!state.lastTimestamp) {
+      state.lastTimestamp = timestamp;
+    }
+
+    // Clamp dt to avoid huge jumps when switching tabs
+    const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+    state.lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+
+    window.requestAnimationFrame(loop);
+  }
+
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(canvas);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      state.lastTimestamp = 0;
+    }
+  });
+
+  wireMenuControls();
+  setScreen("menu");
+  resizeCanvas();
+  window.requestAnimationFrame(loop);
+})();
