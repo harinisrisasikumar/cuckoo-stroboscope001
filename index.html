@@ -6,6 +6,7 @@
   <title>Cuckoo Stroboscope</title>
   <link rel="stylesheet" href="styles.css" />
   <script defer src="src/environment.js"></script>
+  <script defer src="src/player.js"></script>
   <script defer src="src/main.js"></script>
 </head>
 <body>
@@ -13,6 +14,82 @@
     <canvas id="game-canvas" aria-label="Cuckoo Stroboscope game canvas">
       Your browser does not support the HTML5 canvas element.
     </canvas>
+
+    <div id="ui-overlay" class="ui-overlay">
+      <!-- Main Menu -->
+      <section id="main-menu" class="menu-panel" aria-labelledby="game-title">
+        <div class="title-crest" aria-hidden="true">⚙</div>
+        <h1 id="game-title" class="game-title">Cuckoo Stroboscope</h1>
+        <p class="game-subtitle">The Clockmaker's Attic</p>
+
+        <nav class="menu-actions" aria-label="Main menu">
+          <button id="btn-play" class="menu-btn menu-btn--primary" type="button">
+            Play
+          </button>
+          <button id="btn-instructions" class="menu-btn" type="button">
+            Instructions
+          </button>
+          <button id="btn-exit" class="menu-btn menu-btn--danger" type="button">
+            Exit
+          </button>
+        </nav>
+      </section>
+
+      <!-- Instructions Panel -->
+      <section
+        id="instructions-panel"
+        class="menu-panel menu-panel--wide hidden"
+        aria-labelledby="instructions-title"
+        hidden
+      >
+        <h2 id="instructions-title" class="panel-title">Instructions</h2>
+        <div class="instructions-body">
+          <p>
+            Step into the antique clockmaker's attic where every pendulum,
+            gear train, and cuckoo mechanism keeps its own hidden rhythm.
+          </p>
+          <ul class="instructions-list">
+            <li>Move around the attic with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>.</li>
+            <li>Observe the attic clocks, gears, and stroboscopic pulses.</li>
+            <li>Press <kbd>Esc</kbd> at any time to return to the Main Menu.</li>
+          </ul>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-instructions-back" class="menu-btn menu-btn--primary" type="button">
+            Back to Menu
+          </button>
+        </div>
+      </section>
+
+      <!-- Exit Screen -->
+      <section
+        id="exit-screen"
+        class="menu-panel hidden"
+        aria-labelledby="exit-title"
+        hidden
+      >
+        <h2 id="exit-title" class="panel-title">Workshop Closed</h2>
+        <p class="instructions-text">
+          You have stepped out of the clockmaker's attic. You may close this
+          browser tab or return to the title screen.
+        </p>
+        <div class="menu-actions">
+          <button id="btn-return-title" class="menu-btn menu-btn--primary" type="button">
+            Return to Title
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Minimal In-Game Menu Button -->
+    <button
+      id="btn-in-game-menu"
+      class="hud-btn hidden"
+      type="button"
+      hidden
+    >
+      Menu
+    </button>
   </main>
 </body>
 </html>

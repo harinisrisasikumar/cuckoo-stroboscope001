@@ -177,8 +177,63 @@
       }
     }
 
-    render(ctx, width, height) {
+    getLayout(width, height) {
       const floorY = height * 0.76;
+      const clockW = Math.min(width * 0.11, 92);
+      const clockH = Math.min(height * 0.48, 340);
+      const clockX = width * 0.14;
+
+      const benchW = Math.min(width * 0.34, 340);
+      const benchH = Math.min(height * 0.14, 110);
+      const benchX = width * 0.5 - benchW * 0.5;
+
+      return {
+        floorY,
+        clockW,
+        clockH,
+        clockX,
+        benchW,
+        benchH,
+        benchX,
+      };
+    }
+
+    getFloorBounds(width, height) {
+      const { floorY } = this.getLayout(width, height);
+      return {
+        minX: 16,
+        maxX: Math.max(16, width - 16),
+        minY: floorY,
+        maxY: Math.max(floorY, height - 10),
+      };
+    }
+
+    getColliders(width, height) {
+      const { floorY, clockW, clockX, benchW, benchX } = this.getLayout(width, height);
+      const plinthW = clockW * 1.16;
+
+      return [
+        // Grandfather clock base footprint
+        {
+          id: "grandfather-clock",
+          x: clockX - plinthW * 0.5,
+          y: floorY - 6,
+          width: plinthW,
+          height: 24,
+        },
+        // Workbench footprint
+        {
+          id: "workbench",
+          x: benchX,
+          y: floorY - 6,
+          width: benchW,
+          height: 20,
+        },
+      ];
+    }
+
+    render(ctx, width, height, drawEntities) {
+      const { floorY } = this.getLayout(width, height);
       const roofPeakY = height * 0.06;
       const eavesY = height * 0.34;
       const wallInset = width * 0.14;
@@ -191,6 +246,11 @@
       this.drawGrandfatherClock(ctx, width, height, floorY);
       this.drawCuckooClock(ctx, width, height, floorY);
       this.drawRegulatorClock(ctx, width, height);
+
+      if (typeof drawEntities === "function") {
+        drawEntities(ctx, width, height);
+      }
+
       this.drawAtmosphere(ctx, width, height, floorY);
     }
 
