@@ -187,3 +187,97 @@
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
+      // Stroboscopic flash ring on strike
+      if (this.pulseAlpha > 0) {
+        const expand = (1 - this.pulseAlpha) * anchor.bobRadius * 2.4;
+        ctx.save();
+        ctx.globalAlpha = this.pulseAlpha;
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, anchor.bobRadius + expand, 0, Math.PI * 2);
+        ctx.strokeStyle = this.pulseColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pivot bracket on collar beam
+      ctx.fillStyle = "#5c3d1e";
+      ctx.strokeStyle = "#26160c";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(anchor.x, anchor.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pendulum rod
+      ctx.strokeStyle = "#b88a44";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(anchor.x, anchor.y);
+      ctx.lineTo(bobX, bobY);
+      ctx.stroke();
+
+      // Brass pendulum bob with warm stroboscopic core
+      const bobGrad = ctx.createRadialGradient(
+        bobX - anchor.bobRadius * 0.25,
+        bobY - anchor.bobRadius * 0.25,
+        2,
+        bobX,
+        bobY,
+        anchor.bobRadius
+      );
+      bobGrad.addColorStop(0, aligned && isPlaying ? "#fff1b8" : "#f0cb78");
+      bobGrad.addColorStop(0.7, "#b98434");
+      bobGrad.addColorStop(1, "#6b4719");
+
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, anchor.bobRadius, 0, Math.PI * 2);
+      ctx.fillStyle = bobGrad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#3a250d";
+      ctx.stroke();
+
+      // Subtle floor interaction zone marker & prompt when playing
+      if (isPlaying) {
+        const floorY = height * 0.76 + 18;
+        ctx.fillStyle = inRange
+          ? "rgba(245, 196, 81, 0.9)"
+          : "rgba(215, 200, 175, 0.5)";
+        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(
+          inRange ? "[SPACE] Strike Beat" : "Walk under pendulum",
+          anchor.x,
+          Math.min(height - 24, floorY)
+        );
+      }
+
+      // Floating timing feedback text
+      if (this.feedback) {
+        const progress = this.feedback.timer / this.feedback.duration;
+        const alpha = 1 - Math.pow(progress, 1.8);
+        const rise = progress * 28;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = this.feedback.color;
+        ctx.font = "700 16px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 6;
+        ctx.fillText(
+          this.feedback.text,
+          targetX,
+          targetY - anchor.bobRadius - 14 - rise
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  CuckooGame.Pendulum = Pendulum;
+})();
