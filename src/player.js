@@ -205,10 +205,74 @@
           if (this.vy > 0) {
             this.y = col.y - size.footH * 0.5;
           } else if (this.vy < 0) {
-      this.vy += (targetVy - this.vy) * blend;
+            this.y = col.y + col.height + size.footH * 0.5;
+          } else {
+            const overlapTop = box.y + box.height - col.y;
+            const overlapBottom = col.y + col.height - box.y;
+            this.y += overlapTop < overlapBottom ? -overlapTop : overlapBottom;
+          }
+          this.vy = 0;
+          box.y = this.y - size.footH * 0.5;
+        }
+      }
+    }
 
-      if (Math.abs(this.vx) < 2) this.vx = 0;
-      if (Math.abs(this.vy) < 2) this.vy = 0;
+    update(dt, width, height, environment) {
+      if (!this.initialized) {
+        this.spawn(width, height);
+      }
+
+      const size = this.getMetrics(width, height);
+
+      if (this.dashCooldown > 0) {
+        this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+      }
+
+      // Fade existing dash afterimages
+      for (let i = this.dashTrail.length - 1; i >= 0; i -= 1) {
+        this.dashTrail[i].alpha -= dt * 4.5;
+        if (this.dashTrail[i].alpha <= 0) {
+          this.dashTrail.splice(i, 1);
+        }
+      }
+
+      let ix = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+      let iy = (this.input.down ? 1 : 0) - (this.input.up ? 1 : 0);
+
+      if (ix !== 0 && iy !== 0) {
+        const invSqrt2 = Math.SQRT1_2;
+        ix *= invSqrt2;
+        iy *= invSqrt2;
+      }
+
+      if (ix !== 0) {
+        this.facing = ix > 0 ? 1 : -1;
+      }
+
+      if (this.dashTimer > 0) {
+        this.dashTimer = Math.max(0, this.dashTimer - dt);
+        const dashSpeed = size.maxSpeed * 3.1;
+        this.vx = this.dashDirX * dashSpeed;
+        this.vy = this.dashDirY * dashSpeed * 0.85;
+        this.dashTrail.push({
+          x: this.x,
+          y: this.y,
+          facing: this.facing,
+          alpha: 0.55,
+        });
+      } else {
+        const targetVx = ix * size.maxSpeed;
+        const targetVy = iy * size.maxSpeed * 0.8;
+
+        // Exponential smoothing for responsive, silky acceleration & deceleration
+        const accelRate = ix !== 0 || iy !== 0 ? 16 : 14;
+        const blend = 1 - Math.exp(-accelRate * dt);
+        this.vx += (targetVx - this.vx) * blend;
+        this.vy += (targetVy - this.vy) * blend;
+
+        if (Math.abs(this.vx) < 2) this.vx = 0;
+        if (Math.abs(this.vy) < 2) this.vy = 0;
+      }
 
       const speed = Math.hypot(this.vx, this.vy);
       this.isMoving = speed > 10;
@@ -237,6 +301,21 @@
       if (!this.initialized) return;
 
       const { scale } = this.getMetrics(width, height);
+
+      // Draw dash afterimages behind the player
+      for (const ghost of this.dashTrail) {
+        ctx.save();
+        ctx.translate(ghost.x, ghost.y);
+        ctx.scale(scale * ghost.facing, scale);
+        ctx.globalAlpha = ghost.alpha * 0.6;
+        ctx.fillStyle = "#7ee8ff";
+        ctx.beginPath();
+        ctx.roundRect(-11, -44, 22, 28, 6);
+        ctx.arc(0, -54, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       const bob = this.isMoving ? Math.abs(Math.sin(this.walkCycle)) * 3.5 : 0;
       const legSwing = this.isMoving ? Math.sin(this.walkCycle) * 5.5 : 0;
       const armSwing = this.isMoving ? -Math.sin(this.walkCycle) * 4.5 : 0;
