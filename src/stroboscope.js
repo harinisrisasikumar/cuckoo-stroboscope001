@@ -190,3 +190,99 @@
       if (strobePowered && this.flashTimer >= flashInterval) {
         this.flashTimer %= flashInterval;
         this.flashIntensity = 1;
+        didFlash = true;
+      } else {
+        this.flashIntensity = Math.max(0, this.flashIntensity - dt * 6.5);
+      }
+
+      // Rotate unfrozen gears & check shutter alignment
+      for (const gear of this.gears) {
+        if (!gear.frozen) {
+          gear.angle = (gear.angle + dt * gear.hz * Math.PI * 2) % (Math.PI * 2);
+          gear.aligned = strobePowered && this.isGearAligned(gear);
+          if (didFlash) {
+            gear.lastFlashAngle = gear.aligned ? 0 : gear.angle;
+          }
+        }
+      }
+
+      if (this.feedback) {
+        this.feedback.timer += dt;
+        if (this.feedback.timer >= this.feedback.duration) {
+          this.feedback = null;
+        }
+      }
+
+      if (this.roundClearTimer > 0) {
+        this.roundClearTimer -= dt;
+        if (this.roundClearTimer <= 0) {
+          this.initRound(this.round + 1, this.level);
+        }
+      }
+
+      return didFlash;
+    }
+
+    render(ctx, width, height, isPlaying) {
+      const unit = Math.min(width, height);
+      const rackY = height * 0.52;
+      const radius = Math.max(20, Math.min(34, unit * 0.048));
+
+      // Stroboscope flash wash across the attic
+      if (this.flashIntensity > 0.01) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 244, 210, ${(this.flashIntensity * 0.14).toFixed(3)})`;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
+      ctx.save();
+
+      const nodeConfigs =
+        this.level >= 2
+          ? [
+              { nodeIndex: 0, centerX: width * 0.3, lampX: width * 0.26, spacing: width * 0.1 },
+              { nodeIndex: 1, centerX: width * 0.62, lampX: width * 0.58, spacing: width * 0.1 },
+            ]
+          : [
+              { nodeIndex: 0, centerX: width * 0.5, lampX: width * 0.42, spacing: width * 0.11 },
+            ];
+
+      for (const node of nodeConfigs) {
+        const nodeGears = this.gears.filter((g) => g.nodeIndex === node.nodeIndex);
+        if (nodeGears.length === 0) continue;
+
+        const totalSpan = (nodeGears.length - 1) * node.spacing;
+        const startX = node.centerX - totalSpan * 0.5;
+
+        // Mounting bar for this stroboscope node
+        ctx.fillStyle = "#2b1d12";
+        ctx.strokeStyle = "#6e4e26";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(
+          startX - radius * 1.35,
+          rackY - 8,
+          totalSpan + radius * 2.7,
+          16,
+          6
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        // Stroboscope beam cone for this node
+        const beamAlpha = 0.04 + this.flashIntensity * 0.16;
+        const beamGrad = ctx.createLinearGradient(
+          node.lampX,
+          height * 0.64,
+          node.centerX,
+          rackY - radius
+        );
+        beamGrad.addColorStop(0, `rgba(255, 236, 175, ${beamAlpha * 1.4})`);
+        beamGrad.addColorStop(1, "rgba(255, 236, 175, 0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(node.lampX - 10, height * 0.64);
+        ctx.lineTo(startX - radius * 1.1, rackY - radius);
+        ctx.lineTo(startX + totalSpan + radius * 1.1, rackY - radius);
+        ctx.lineTo(node.lampX + 10, height * 0.64);
