@@ -286,3 +286,98 @@
         ctx.lineTo(startX - radius * 1.1, rackY - radius);
         ctx.lineTo(startX + totalSpan + radius * 1.1, rackY - radius);
         ctx.lineTo(node.lampX + 10, height * 0.64);
+        ctx.closePath();
+        ctx.fill();
+
+        // Draw gears in this node
+        nodeGears.forEach((gear, localIdx) => {
+          const gx = startX + localIdx * node.spacing;
+          const gy = rackY;
+
+          drawStrobeGear(
+            ctx,
+            gx,
+            gy,
+            radius,
+            gear.teeth,
+            gear.angle,
+            gear.palette,
+            gear.frozen,
+            gear.aligned
+          );
+
+          if (!gear.frozen && this.flashIntensity > 0.05) {
+            const ghostAngle = gear.lastFlashAngle - Math.PI * 0.5;
+            const ghostR = radius * 0.7;
+            ctx.save();
+            ctx.globalAlpha = this.flashIntensity * 0.85;
+            ctx.fillStyle = gear.aligned ? "#9ef0ff" : "#ffffff";
+            ctx.beginPath();
+            ctx.arc(
+              gx + Math.cos(ghostAngle) * ghostR,
+              gy + Math.sin(ghostAngle) * ghostR,
+              Math.max(3, radius * 0.14),
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+            ctx.restore();
+          }
+
+          const gateY = gy - radius - 7;
+          ctx.fillStyle = gear.frozen
+            ? "#7ee8ff"
+            : gear.aligned
+              ? "#ffe27a"
+              : "rgba(184, 138, 68, 0.55)";
+          ctx.beginPath();
+          ctx.moveTo(gx - 5, gateY - 5);
+          ctx.lineTo(gx + 5, gateY - 5);
+          ctx.lineTo(gx, gateY + 3);
+          ctx.closePath();
+          ctx.fill();
+
+          if (isPlaying) {
+            ctx.fillStyle = gear.frozen
+              ? "#9ef0ff"
+              : gear.aligned
+                ? "#ffe27a"
+                : "rgba(220, 208, 184, 0.7)";
+            ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(
+              gear.frozen ? "LOCKED" : `${gear.hz.toFixed(1)}Hz`,
+              gx,
+              gy + radius + 6
+            );
+          }
+        });
+      }
+
+      // Floating stroboscope feedback
+      if (isPlaying && this.feedback) {
+        const progress = this.feedback.timer / this.feedback.duration;
+        const alpha = 1 - Math.pow(progress, 1.8);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = this.feedback.color;
+        ctx.font = "700 15px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 6;
+        ctx.fillText(
+          this.feedback.text,
+          width * 0.5,
+          rackY - radius - 18 - progress * 20
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  CuckooGame.StroboscopeSystem = StroboscopeSystem;
+})();
