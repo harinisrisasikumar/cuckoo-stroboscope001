@@ -193,25 +193,84 @@ body {
 }
 
 .hud-btn {
-  position: absolute;
-  top: clamp(12px, 2.5vmin, 28px);
-  right: clamp(12px, 2.5vmin, 28px);
-  z-index: 5;
-  padding: 8px 14px;
+  padding: 8px 12px;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #efe3c8;
-  background: rgba(29, 20, 14, 0.85);
+  background: rgba(29, 20, 14, 0.88);
   border: 1px solid #8c6630;
   border-radius: 6px;
   cursor: pointer;
   transition: filter 0.15s ease;
 }
 
+.hud-top-right {
+  position: absolute;
+  top: clamp(12px, 2.5vmin, 28px);
+  right: clamp(12px, 2.5vmin, 28px);
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+
+.hud-level-badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #8c6630;
+  color: #1a1208;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.hud-lives {
+  color: #ff6b6b;
+  letter-spacing: 2px;
+  font-size: 0.95rem;
+}
+
+.title-crest--danger {
+  color: #e06c60;
+  text-shadow: 0 2px 10px rgba(224, 108, 96, 0.35);
+}
+
 .hud-btn:hover {
   filter: brightness(1.15);
 }
 
+.hud-panel {
+  position: absolute;
+  top: clamp(12px, 2.5vmin, 28px);
+  left: clamp(12px, 2.5vmin, 28px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #efe3c8;
+  background: rgba(29, 20, 14, 0.88);
+  border: 1px solid #8c6630;
+  border-radius: 6px;
+}
+
+.hud-panel strong {
+  color: #f5c451;
+}
+
+.hud-divider {
+  color: rgba(217, 173, 91, 0.45);
+}
+
+.hud-strobe-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-mini-btn {
