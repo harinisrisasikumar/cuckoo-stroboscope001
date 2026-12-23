@@ -94,3 +94,99 @@
     initRound(roundNum, levelNum = this.level) {
       this.level = levelNum;
       this.round = roundNum;
+      this.roundClearTimer = 0;
+
+      const baseOffsets =
+        levelNum >= 2 ? [1.3, 2.0, 2.7, 3.3] : [0.8, 1.5, 2.2];
+      const bump = Math.min(0.4, (roundNum - 1) * 0.15);
+
+      this.gears = baseOffsets.map((hz, i) => ({
+        id: i,
+        nodeIndex: levelNum >= 2 ? (i < 2 ? 0 : 1) : 0,
+        hz: Number((hz + bump + (i === 1 && roundNum % 2 === 0 ? 0.2 : 0)).toFixed(1)),
+        teeth: 12 + (i % 3) * 2,
+        angle: (i * Math.PI) / 3,
+        lastFlashAngle: (i * Math.PI) / 3,
+        frozen: false,
+        aligned: false,
+        palette: GEAR_PALETTES[i % GEAR_PALETTES.length],
+      }));
+    }
+
+    reset(levelNum = 1) {
+      this.strobeHz = levelNum >= 2 ? 1.3 : 1.2;
+      this.flashTimer = 0;
+      this.flashIntensity = 0;
+      this.feedback = null;
+      this.initRound(1, levelNum);
+    }
+
+    adjustFrequency(deltaHz) {
+      const next = Math.round((this.strobeHz + deltaHz) * 10) / 10;
+      this.strobeHz = Math.max(this.minHz, Math.min(this.maxHz, next));
+    }
+
+    isGearAligned(gear) {
+      if (gear.frozen) return false;
+      return Math.abs(this.strobeHz - gear.hz) <= 0.11;
+    }
+
+    hasAnyAligned() {
+      return this.gears.some((g) => g.aligned && !g.frozen);
+    }
+
+    tryFreezeAligned() {
+      if (this.roundClearTimer > 0) return { result: "waiting", points: 0 };
+
+      const targets = this.gears.filter((g) => g.aligned && !g.frozen);
+      if (targets.length === 0) {
+        this.feedback = {
+          text: "ALIGN SHUTTER FIRST",
+          color: "#e06c60",
+          timer: 0,
+          duration: 0.9,
+        };
+        return { result: "not_aligned", points: 0 };
+      }
+
+      let points = 0;
+      for (const gear of targets) {
+        gear.frozen = true;
+        gear.aligned = false;
+        // Snap frozen notch cleanly under shutter gate
+        gear.angle = 0;
+        gear.lastFlashAngle = 0;
+        points += 200;
+      }
+
+      const allFrozen = this.gears.every((g) => g.frozen);
+      if (allFrozen) {
+        points += 500;
+        this.roundClearTimer = 1.6;
+        this.feedback = {
+          text: `ALL GEARS FROZEN! +${points}`,
+          color: "#9ef0ff",
+          timer: 0,
+          duration: 1.5,
+        };
+      } else {
+        this.feedback = {
+          text: `GEAR FROZEN! +${points}`,
+          color: "#ffe27a",
+          timer: 0,
+          duration: 1.0,
+        };
+      }
+
+      return { result: "frozen", points, allFrozen };
+    }
+
+    update(dt, strobePowered = true) {
+      // Advance stroboscope flash clock
+      const flashInterval = 1 / this.strobeHz;
+      this.flashTimer += dt;
+      let didFlash = false;
+
+      if (strobePowered && this.flashTimer >= flashInterval) {
+        this.flashTimer %= flashInterval;
+        this.flashIntensity = 1;
