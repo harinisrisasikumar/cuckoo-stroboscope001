@@ -222,16 +222,227 @@
       if (nextScreen === "playing" && !player.initialized && viewport.width > 0) {
         player.spawn(viewport.width, viewport.height);
       } else if (nextScreen !== "playing") {
-  }
-  window.addEventListener("resize", resizeCanvas);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      state.lastTimestamp = 0;
+        player.clearInput();
+      }
     }
-  });
 
-  wireMenuControls();
-  setScreen("menu");
-  resizeCanvas();
-  window.requestAnimationFrame(loop);
-})();
+    setPanelVisible(ui.overlay, showOverlay);
+    setPanelVisible(ui.mainMenu, nextScreen === "menu");
+    setPanelVisible(ui.instructionsPanel, nextScreen === "instructions");
+    setPanelVisible(ui.exitScreen, nextScreen === "exited");
+    setPanelVisible(ui.victoryScreen, nextScreen === "victory");
+    setPanelVisible(ui.pauseScreen, nextScreen === "paused");
+    setPanelVisible(ui.loseScreen, nextScreen === "lose");
+    setPanelVisible(ui.hudControls, nextScreen === "playing");
+    setPanelVisible(ui.gameHud, nextScreen === "playing");
+    setPanelVisible(ui.objectivesHud, nextScreen === "playing");
+    if (nextScreen === "playing" || nextScreen === "paused") {
+      syncHud();
+    }
+  }
+
+  function wireMenuControls() {
+    if (ui.btnPlay) {
+      ui.btnPlay.addEventListener("click", () => {
+        startLevel(1);
+      });
+    }
+
+    if (ui.btnPlayLevel2) {
+      ui.btnPlayLevel2.addEventListener("click", () => {
+        startLevel(2);
+      });
+    }
+
+    if (ui.btnNextLevel) {
+      ui.btnNextLevel.addEventListener("click", () => {
+        startLevel(2);
+      });
+    }
+
+    if (ui.btnPlayAgain) {
+      ui.btnPlayAgain.addEventListener("click", () => {
+        startLevel(state.currentLevel);
+      });
+    }
+
+    if (ui.btnVictoryMenu) {
+      ui.btnVictoryMenu.addEventListener("click", () => {
+        setScreen("menu");
+      });
+    }
+
+    if (ui.btnInstructions) {
+      ui.btnInstructions.addEventListener("click", () => {
+        setScreen("instructions");
+      });
+    }
+
+    if (ui.btnInstructionsBack) {
+      ui.btnInstructionsBack.addEventListener("click", () => {
+        setScreen("menu");
+      });
+    }
+
+    if (ui.btnExit) {
+      ui.btnExit.addEventListener("click", () => {
+        setScreen("exited");
+        // Browsers block window.close() unless script-opened; exit screen acts as fallback.
+        window.close();
+      });
+    }
+
+    if (ui.btnReturnTitle) {
+      ui.btnReturnTitle.addEventListener("click", () => {
+        setScreen("menu");
+      });
+    }
+
+    if (ui.btnInGameMenu) {
+      ui.btnInGameMenu.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        setScreen("paused");
+      });
+    }
+
+    if (ui.btnHudRestart) {
+      ui.btnHudRestart.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        startLevel(state.currentLevel);
+      });
+    }
+
+    if (ui.btnHudMute) {
+      ui.btnHudMute.addEventListener("click", () => {
+        if (audio) audio.toggleMute();
+        syncHud();
+      });
+    }
+
+    if (ui.btnResume) {
+      ui.btnResume.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        setScreen("playing");
+      });
+    }
+
+    if (ui.btnPauseRestart) {
+      ui.btnPauseRestart.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        startLevel(state.currentLevel);
+      });
+    }
+
+    if (ui.btnPauseMute) {
+      ui.btnPauseMute.addEventListener("click", () => {
+        if (audio) audio.toggleMute();
+        syncHud();
+      });
+    }
+
+    if (ui.btnPauseMenu) {
+      ui.btnPauseMenu.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        setScreen("menu");
+      });
+    }
+
+    if (ui.btnLoseRetry) {
+      ui.btnLoseRetry.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        startLevel(state.currentLevel);
+      });
+    }
+
+    if (ui.btnLoseMenu) {
+      ui.btnLoseMenu.addEventListener("click", () => {
+        if (audio) audio.playClick();
+        setScreen("menu");
+      });
+    }
+
+    if (ui.btnStrobeDown) {
+      ui.btnStrobeDown.addEventListener("click", () => {
+        if (!stroboscope) return;
+        stroboscope.adjustFrequency(-0.1);
+        syncHud();
+      });
+    }
+
+    if (ui.btnStrobeUp) {
+      ui.btnStrobeUp.addEventListener("click", () => {
+        if (!stroboscope) return;
+        stroboscope.adjustFrequency(0.1);
+        syncHud();
+      });
+    }
+
+    if (ui.btnFreezeGear) {
+      ui.btnFreezeGear.addEventListener("click", () => {
+        triggerFreezeGear();
+      });
+    }
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (state.screen === "instructions") {
+          setScreen("menu");
+        } else if (state.screen === "playing") {
+          setScreen("paused");
+        } else if (state.screen === "paused") {
+          setScreen("playing");
+        }
+        return;
+      }
+
+      if (event.code === "KeyP" && !event.repeat) {
+        if (state.screen === "playing") {
+          setScreen("paused");
+          return;
+        }
+        if (state.screen === "paused") {
+          setScreen("playing");
+          return;
+        }
+      }
+
+      if (state.screen !== "playing") return;
+
+      if (event.code === "Space" && !event.repeat && pendulum) {
+        event.preventDefault();
+        triggerPendulumStrike();
+      } else if (event.code === "KeyQ" && stroboscope) {
+        stroboscope.adjustFrequency(-0.1);
+        syncHud();
+      } else if (event.code === "KeyE" && stroboscope) {
+        stroboscope.adjustFrequency(0.1);
+        syncHud();
+      } else if (event.code === "KeyF" && !event.repeat && stroboscope) {
+        triggerFreezeGear();
+      } else if (event.code === "KeyR" && !event.repeat) {
+        startLevel(state.currentLevel);
+      } else if (
+        (event.code === "ShiftLeft" || event.code === "ShiftRight") &&
+        !event.repeat &&
+        player
+      ) {
+        if (player.tryDash(batteries) && audio) {
+          audio.playDash();
+        }
+        syncHud();
+      }
+    });
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        if (state.screen !== "playing" || !stroboscope) return;
+        event.preventDefault();
+        stroboscope.adjustFrequency(event.deltaY < 0 ? 0.1 : -0.1);
+        syncHud();
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener("pointerdown", () => {
+      if (state.screen === "playing" && pendulum) {
