@@ -274,3 +274,141 @@ body {
 }
 
 .hud-mini-btn {
+  appearance: none;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #efe3c8;
+  background: #3a2718;
+  border: 1px solid #8c6630;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.hud-mini-btn:hover {
+  filter: brightness(1.2);
+}
+
+.hud-mini-btn--freeze.is-aligned {
+  color: #1a1208;
+  background: #f5c451;
+  border-color: #fff0b3;
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.55);
+}
+
+.objectives-panel {
+  position: absolute;
+  top: clamp(54px, 7.5vmin, 72px);
+  right: clamp(12px, 2.5vmin, 28px);
+  z-index: 5;
+  padding: 10px 14px;
+  background: rgba(29, 20, 14, 0.88);
+  border: 1px solid #8c6630;
+  border-radius: 6px;
+  color: #efe3c8;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.objectives-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f5c451;
+  margin-bottom: 6px;
+}
+
+.objectives-list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.objectives-list li::before {
+  content: "○ ";
+  color: #b89867;
+}
+
+.objectives-list li.is-done {
+  color: #9ef0ff;
+}
+
+.objectives-list li.is-done::before {
+  content: "✓ ";
+  color: #9ef0ff;
+}
+
+.victory-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  padding: 10px 8px;
+  background: rgba(16, 11, 8, 0.65);
+  border: 1px solid rgba(138, 100, 46, 0.55);
+  border-radius: 8px;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b89867;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.15rem;
+  color: #f5deb3;
+}
+
+.hud-batteries {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battery-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.battery-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: #dcd0b8;
+}
+
+.battery-track {
+  width: 56px;
+  height: 8px;
+  background: rgba(10, 8, 6, 0.85);
+  border: 1px solid #6e4e26;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.battery-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: width 0.1s linear;
+}
+
+.battery-fill--strobe {
+  background: linear-gradient(90deg, #c9862c, #ffe27a);
+}
+
+.battery-fill--strobe.is-low {
+  background: #d9534f;
+}
+
+.battery-fill--dash {
+  background: linear-gradient(90deg, #2d8a9e, #7ee8ff);
+}
