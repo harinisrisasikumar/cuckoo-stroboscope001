@@ -1,0 +1,116 @@
+(() => {
+  "use strict";
+
+  const CuckooGame = (window.CuckooGame = window.CuckooGame || {});
+
+  class Level2 {
+    constructor() {
+      this.levelNumber = 2;
+      this.time = 0;
+      this.elapsedPlayTime = 0;
+      this.pendulumHits = 0;
+      this.requiredPendulumHits = 3;
+      this.requiredFrozenGears = 4;
+      this.maxLives = 3;
+      this.lives = this.maxLives;
+      this.completed = false;
+      this.failed = false;
+      this.hazardCooldown = 0;
+      this.feedback = null;
+
+      this.channels = [
+        { xRatio: 0.23, speed: 2.1, phase: 0.3 },
+        { xRatio: 0.46, speed: 2.55, phase: 1.7 },
+        { xRatio: 0.7, speed: 2.9, phase: 3.1 },
+      ];
+
+      this.weights = [
+        { xRatio: 0.34, swayAmp: 0.032, speedY: 2.8, speedX: 1.6, phase: 0.2 },
+        { xRatio: 0.58, swayAmp: 0.034, speedY: 3.2, speedX: 1.9, phase: 1.8 },
+        { xRatio: 0.81, swayAmp: 0.03, speedY: 3.5, speedX: 2.1, phase: 3.4 },
+      ];
+    }
+
+    reset() {
+      this.time = 0;
+      this.elapsedPlayTime = 0;
+      this.pendulumHits = 0;
+      this.lives = this.maxLives;
+      this.completed = false;
+      this.failed = false;
+      this.hazardCooldown = 0;
+      this.feedback = null;
+    }
+
+    recordPendulumHit() {
+      if (this.completed) return;
+      this.pendulumHits = Math.min(this.requiredPendulumHits, this.pendulumHits + 1);
+    }
+
+    getFrozenCount(stroboscope) {
+      if (!stroboscope) return 0;
+      return stroboscope.gears.filter((g) => g.frozen).length;
+    }
+
+    areSubObjectivesDone(stroboscope) {
+      return (
+        this.getFrozenCount(stroboscope) >= this.requiredFrozenGears &&
+        this.pendulumHits >= this.requiredPendulumHits
+      );
+    }
+
+    getChannelRects(width, height) {
+      const floorY = height * 0.76;
+      const topY = floorY + 6;
+      const bottomY = Math.max(topY + 60, height - 10);
+      const totalH = bottomY - topY;
+      // Tighter safe crossing gap in Level 2
+      const gapH = Math.max(38, Math.min(54, totalH * 0.28));
+      const channelW = Math.max(22, Math.min(30, width * 0.028));
+      const travel = Math.max(10, totalH - gapH);
+
+      return this.channels.map((ch) => {
+        const cx = width * ch.xRatio;
+        const norm = (Math.sin(this.time * ch.speed + ch.phase) + 1) * 0.5;
+        const gapY = topY + norm * travel;
+
+        return {
+          x: cx - channelW * 0.5,
+          width: channelW,
+          topY,
+          bottomY,
+          gapY,
+          gapH,
+        };
+      });
+    }
+
+    getGoalPosition(width, height) {
+      return {
+        x: width * 0.91,
+        y: height * 0.88,
+        radius: Math.max(22, Math.min(32, Math.min(width, height) * 0.042)),
+      };
+    }
+
+    getWeightPositions(width, height) {
+      const floorY = height * 0.76;
+      const minY = floorY + 14;
+      const maxY = Math.max(minY + 30, height - 18);
+      const midY = (minY + maxY) * 0.5;
+      const ampY = (maxY - minY) * 0.46;
+      const radius = Math.max(13, Math.min(19, Math.min(width, height) * 0.025));
+
+      return this.weights.map((w) => {
+        const x =
+          width * w.xRatio +
+          Math.sin(this.time * w.speedX + w.phase) * (width * w.swayAmp);
+        const y = midY + Math.sin(this.time * w.speedY + w.phase) * ampY;
+        return {
+          anchorX: width * w.xRatio,
+          x,
+          y,
+          radius,
+        };
+      });
+    }
