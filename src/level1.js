@@ -242,3 +242,125 @@
 
         // Safe crossing bridge inside the gap
         ctx.fillStyle = "#8a5a2b";
+        ctx.fillRect(ch.x - 2, ch.gapY, ch.width + 4, ch.gapH);
+        ctx.strokeStyle = "#f5c451";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ch.x - 2, ch.gapY, ch.width + 4, ch.gapH);
+
+        // Subtle plank lines on safe bridge
+        ctx.strokeStyle = "rgba(35, 20, 10, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(ch.x, ch.gapY + ch.gapH * 0.33);
+        ctx.lineTo(ch.x + ch.width, ch.gapY + ch.gapH * 0.33);
+        ctx.moveTo(ch.x, ch.gapY + ch.gapH * 0.66);
+        ctx.lineTo(ch.x + ch.width, ch.gapY + ch.gapH * 0.66);
+        ctx.stroke();
+      }
+
+      // Draw Level 1 Goal Pedestal on the right side of the attic
+      const goal = this.getGoalPosition(width, height);
+      const unlocked = this.areSubObjectivesDone(stroboscope);
+      const pulse = (Math.sin(this.time * 4) + 1) * 0.5;
+
+      if (unlocked) {
+        const glow = ctx.createRadialGradient(
+          goal.x,
+          goal.y,
+          4,
+          goal.x,
+          goal.y,
+          goal.radius * 1.9
+        );
+        glow.addColorStop(0, `rgba(126, 232, 255, ${0.35 + pulse * 0.2})`);
+        glow.addColorStop(1, "rgba(126, 232, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(goal.x, goal.y, goal.radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(goal.x, goal.y, goal.radius, goal.radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = unlocked ? "#2f6b73" : "#3a281a";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = unlocked ? "#9ef0ff" : "#8a642e";
+      ctx.stroke();
+
+      if (isPlaying) {
+        ctx.fillStyle = unlocked ? "#9ef0ff" : "rgba(235, 220, 190, 0.72)";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(
+          unlocked ? "GOAL UNLOCKED" : "CUCKOO GOAL",
+          goal.x,
+          goal.y - goal.radius * 0.55 - 4
+        );
+      }
+
+      // Draw moving cuckoo-weight obstacles
+      const weights = this.getWeightPositions(width, height);
+      for (const w of weights) {
+        // Floor shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y + 4, w.radius * 0.9, w.radius * 0.38, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Suspension chain from upper rafters
+        ctx.strokeStyle = "rgba(138, 118, 86, 0.72)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(w.anchorX, height * 0.16);
+        ctx.lineTo(w.x, w.y - w.radius * 1.4);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pine-cone / brass cuckoo weight body
+        const wGrad = ctx.createLinearGradient(w.x - w.radius, w.y - w.radius, w.x + w.radius, w.y);
+        wGrad.addColorStop(0, "#d9a74a");
+        wGrad.addColorStop(0.5, "#8f5c24");
+        wGrad.addColorStop(1, "#4a2c11");
+        ctx.fillStyle = wGrad;
+        ctx.strokeStyle = "#241409";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y - w.radius * 0.65, w.radius * 0.62, w.radius * 1.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Brass ring cap
+        ctx.beginPath();
+        ctx.arc(w.x, w.y - w.radius * 1.65, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5c451";
+        ctx.fill();
+      }
+
+      // Floating hazard / objective feedback
+      if (isPlaying && this.feedback) {
+        const progress = this.feedback.timer / this.feedback.duration;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - Math.pow(progress, 1.8));
+        ctx.fillStyle = this.feedback.color;
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 5;
+        ctx.fillText(
+          this.feedback.text,
+          this.feedback.x,
+          this.feedback.y - progress * 22
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  CuckooGame.Level1 = Level1;
+})();
