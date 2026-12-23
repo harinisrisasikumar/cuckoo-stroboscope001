@@ -34,6 +34,12 @@
       this.isMoving = false;
       this.initialized = false;
 
+      this.dashTimer = 0;
+      this.dashCooldown = 0;
+      this.dashDirX = 1;
+      this.dashDirY = 0;
+      this.dashTrail = [];
+
       this.input = {
         left: false,
         right: false,
@@ -69,16 +75,49 @@
       this.input.down = false;
       this.vx = 0;
       this.vy = 0;
+      this.dashTimer = 0;
       this.isMoving = false;
     }
 
+    isDashing() {
+      return this.dashTimer > 0;
+    }
+
+    tryDash(batteries) {
+      if (!this.initialized || this.dashTimer > 0 || this.dashCooldown > 0) {
+        return false;
+      }
+      if (batteries && !batteries.consumeDash(35)) {
+        return false;
+      }
+
+      let dx = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+      let dy = (this.input.down ? 1 : 0) - (this.input.up ? 1 : 0);
+      if (dx === 0 && dy === 0) {
+        dx = this.facing;
+      } else {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+      }
+
+      this.dashDirX = dx;
+      this.dashDirY = dy;
+      this.dashTimer = 0.18;
+      this.dashCooldown = 0.32;
+      return true;
+    }
+
     spawn(width, height) {
-      this.x = width * 0.72;
+      this.x = width * 0.08;
       this.y = height * 0.88;
       this.vx = 0;
       this.vy = 0;
-      this.facing = -1;
+      this.facing = 1;
       this.walkCycle = 0;
+      this.dashTimer = 0;
+      this.dashCooldown = 0;
+      this.dashTrail = [];
       this.initialized = true;
     }
 
@@ -166,45 +205,6 @@
           if (this.vy > 0) {
             this.y = col.y - size.footH * 0.5;
           } else if (this.vy < 0) {
-            this.y = col.y + col.height + size.footH * 0.5;
-          } else {
-            const overlapTop = box.y + box.height - col.y;
-            const overlapBottom = col.y + col.height - box.y;
-            this.y += overlapTop < overlapBottom ? -overlapTop : overlapBottom;
-          }
-          this.vy = 0;
-          box.y = this.y - size.footH * 0.5;
-        }
-      }
-    }
-
-    update(dt, width, height, environment) {
-      if (!this.initialized) {
-        this.spawn(width, height);
-      }
-
-      const size = this.getMetrics(width, height);
-
-      let ix = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
-      let iy = (this.input.down ? 1 : 0) - (this.input.up ? 1 : 0);
-
-      if (ix !== 0 && iy !== 0) {
-        const invSqrt2 = Math.SQRT1_2;
-        ix *= invSqrt2;
-        iy *= invSqrt2;
-      }
-
-      if (ix !== 0) {
-        this.facing = ix > 0 ? 1 : -1;
-      }
-
-      const targetVx = ix * size.maxSpeed;
-      const targetVy = iy * size.maxSpeed * 0.8;
-
-      // Exponential smoothing for responsive, silky acceleration & deceleration
-      const accelRate = ix !== 0 || iy !== 0 ? 16 : 14;
-      const blend = 1 - Math.exp(-accelRate * dt);
-      this.vx += (targetVx - this.vx) * blend;
       this.vy += (targetVy - this.vy) * blend;
 
       if (Math.abs(this.vx) < 2) this.vx = 0;
