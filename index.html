@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Cucko Stroboscope</title>
   <link rel="stylesheet" href="styles.css" />
+  <script defer src="src/audio.js"></script>
   <script defer src="src/environment.js"></script>
+  <script defer src="src/batteries.js"></script>
+  <script defer src="src/stroboscope.js"></script>
+  <script defer src="src/pendulum.js"></script>
+  <script defer src="src/level1.js"></script>
+  <script defer src="src/level2.js"></script>
   <script defer src="src/player.js"></script>
   <script defer src="src/main.js"></script>
 </head>
@@ -24,7 +30,10 @@
 
         <nav class="menu-actions" aria-label="Main menu">
           <button id="btn-play" class="menu-btn menu-btn--primary" type="button">
-            Play
+            Play Level 1
+          </button>
+          <button id="btn-play-level2" class="menu-btn" type="button">
+            Play Level 2
           </button>
           <button id="btn-instructions" class="menu-btn" type="button">
             Instructions
@@ -49,9 +58,10 @@
             gear train, and cuckoo mechanism keeps its own hidden rhythm.
           </p>
           <ul class="instructions-list">
-            <li>Move around the attic with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>.</li>
-            <li>Observe the attic clocks, gears, and stroboscopic pulses.</li>
-            <li>Press <kbd>Esc</kbd> at any time to return to the Main Menu.</li>
+            <li>Move around the attic with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>, and press <kbd>Shift</kbd> to high-speed dash past moving cuckoo weights.</li>
+            <li>Stand near the swinging pendulum and press <kbd>Space</kbd> (or click) when the bob aligns with the center brass ring to score and recharge your batteries.</li>
+            <li>Tune the stroboscope flash rate with <kbd>Q</kbd> / <kbd>E</kbd> (or mouse wheel) until a rotating gear's shutter aligns, then press <kbd>F</kbd> to freeze it.</li>
+            <li>Avoid floor hazards and cuckoo weights—you have 3 hearts per level. Press <kbd>P</kbd> or <kbd>Esc</kbd> to pause.</li>
           </ul>
         </div>
         <div class="menu-actions">
@@ -79,17 +89,29 @@
           </button>
         </div>
       </section>
-    </div>
 
-    <!-- Minimal In-Game Menu Button -->
-    <button
-      id="btn-in-game-menu"
-      class="hud-btn hidden"
-      type="button"
-      hidden
-    >
-      Menu
-    </button>
-  </main>
-</body>
-</html>
+      <!-- Level Winning Screen -->
+      <section
+        id="victory-screen"
+        class="menu-panel menu-panel--wide hidden"
+        aria-labelledby="victory-title"
+        hidden
+      >
+        <div class="title-crest" aria-hidden="true">★</div>
+        <h2 id="victory-title" class="game-title">Level 1 Complete!</h2>
+        <p id="victory-subtitle" class="game-subtitle">Clockwork Synchronized</p>
+        <div class="victory-stats">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <strong id="victory-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Best Streak</span>
+            <strong id="victory-streak" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time</span>
+            <strong id="victory-time" class="stat-value">0.0s</strong>
+          </div>
+        </div>
+        <div class="menu-actions">
