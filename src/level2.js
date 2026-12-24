@@ -11,7 +11,7 @@
       this.pendulumHits = 0;
       this.requiredPendulumHits = 3;
       this.requiredFrozenGears = 4;
-      this.maxLives = 3;
+      this.maxLives = 5;
       this.lives = this.maxLives;
       this.completed = false;
       this.failed = false;

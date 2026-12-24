@@ -51,18 +51,25 @@
         aria-labelledby="instructions-title"
         hidden
       >
-        <h2 id="instructions-title" class="panel-title">Instructions</h2>
+        <h2 id="instructions-title" class="panel-title">How to Play</h2>
         <div class="instructions-body">
-          <p>
-            Step into the antique clockmaker's attic where every pendulum,
-            gear train, and cuckoo mechanism keeps its own hidden rhythm.
+          <p class="instructions-goal">
+            <strong>Goal:</strong> Complete the objectives in the top-right panel, then walk to the glowing <strong>Cuckoo Goal</strong> on the right to advance to Level 2!
           </p>
-          <ul class="instructions-list">
-            <li>Move around the attic with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>, and press <kbd>Shift</kbd> to high-speed dash past moving cuckoo weights.</li>
-            <li>Stand near the swinging pendulum and press <kbd>Space</kbd> (or click) when the bob aligns with the center brass ring to score and recharge your batteries.</li>
-            <li>Tune the stroboscope flash rate with <kbd>Q</kbd> / <kbd>E</kbd> (or mouse wheel) until a rotating gear's shutter aligns, then press <kbd>F</kbd> to freeze it.</li>
-            <li>Avoid floor hazards and cuckoo weights—you have 3 hearts per level. Press <kbd>P</kbd> or <kbd>Esc</kbd> to pause.</li>
-          </ul>
+          <ol class="instructions-list">
+            <li>
+              <strong>Move &amp; Cross Safely:</strong> Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd> to walk. Cross floor trenches only through the moving wooden <strong>Safe Gaps</strong>. Press <kbd>Shift</kbd> to dash safely through swinging <strong>Cuckoo Weights</strong>.
+            </li>
+            <li>
+              <strong>Freeze Gears (Stroboscope):</strong> Check the <kbd>Hz</kbd> number under each spinning gear (e.g. <code>0.8Hz</code>, <code>1.5Hz</code>, <code>2.2Hz</code>). Tune your <strong>Strobe</strong> with <kbd>Q</kbd> / <kbd>E</kbd> (or <kbd>-</kbd> / <kbd>+</kbd> / mouse wheel) to match a gear's <kbd>Hz</kbd>. When the gear glows gold and says <strong>READY! [F]</strong>, press <kbd>F</kbd> (or click <strong>Freeze [F]</strong>) to lock it!
+            </li>
+            <li>
+              <strong>Strike the Pendulum:</strong> Walk under the swinging pendulum and press <kbd>Space</kbd> (or click) as the brass bob passes through the center ring to score and recharge your batteries.
+            </li>
+            <li>
+              <strong>Hearts &amp; Pause:</strong> You have <strong>5 Hearts</strong> per level. Press <kbd>P</kbd> or <kbd>Esc</kbd> to pause anytime.
+            </li>
+          </ol>
         </div>
         <div class="menu-actions">
           <button id="btn-instructions-back" class="menu-btn menu-btn--primary" type="button">

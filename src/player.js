@@ -87,7 +87,7 @@
       if (!this.initialized || this.dashTimer > 0 || this.dashCooldown > 0) {
         return false;
       }
-      if (batteries && !batteries.consumeDash(35)) {
+      if (batteries && !batteries.consumeDash(25)) {
         return false;
       }
 

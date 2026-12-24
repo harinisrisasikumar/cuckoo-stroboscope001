@@ -8,9 +8,9 @@
       this.time = 0;
       this.elapsedPlayTime = 0;
       this.pendulumHits = 0;
-      this.requiredPendulumHits = 2;
+      this.requiredPendulumHits = 1;
       this.requiredFrozenGears = 3;
-      this.maxLives = 3;
+      this.maxLives = 5;
       this.lives = this.maxLives;
       this.completed = false;
       this.failed = false;
@@ -18,13 +18,13 @@
       this.feedback = null;
 
       this.channels = [
-        { xRatio: 0.28, speed: 1.45, phase: 0.2 },
-        { xRatio: 0.54, speed: 1.85, phase: 2.1 },
+        { xRatio: 0.28, speed: 0.95, phase: 0.2 },
+        { xRatio: 0.54, speed: 1.2, phase: 2.1 },
       ];
 
       this.weights = [
-        { xRatio: 0.41, swayAmp: 0.025, speedY: 2.1, speedX: 1.1, phase: 0.4 },
-        { xRatio: 0.79, swayAmp: 0.028, speedY: 2.5, speedX: 1.3, phase: 2.2 },
+        { xRatio: 0.41, swayAmp: 0.02, speedY: 1.4, speedX: 0.8, phase: 0.4 },
+        { xRatio: 0.79, swayAmp: 0.02, speedY: 1.65, speedX: 0.9, phase: 2.2 },
       ];
     }
 
@@ -61,7 +61,7 @@
       const topY = floorY + 6;
       const bottomY = Math.max(topY + 60, height - 10);
       const totalH = bottomY - topY;
-      const gapH = Math.max(46, Math.min(68, totalH * 0.36));
+      const gapH = Math.max(60, Math.min(86, totalH * 0.48));
       const channelW = Math.max(22, Math.min(30, width * 0.028));
       const travel = Math.max(10, totalH - gapH);
 

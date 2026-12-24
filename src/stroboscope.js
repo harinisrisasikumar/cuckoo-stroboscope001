@@ -128,7 +128,7 @@
 
     isGearAligned(gear) {
       if (gear.frozen) return false;
-      return Math.abs(this.strobeHz - gear.hz) <= 0.11;
+      return Math.abs(this.strobeHz - gear.hz) <= 0.21;
     }
 
     hasAnyAligned() {
@@ -294,6 +294,19 @@
           const gx = startX + localIdx * node.spacing;
           const gy = rackY;
 
+          // Clear golden halo when gear is aligned and ready to freeze
+          if (isPlaying && gear.aligned && !gear.frozen) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(gx, gy, radius + 7, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 226, 122, 0.92)";
+            ctx.lineWidth = 3;
+            ctx.shadowColor = "rgba(255, 226, 122, 0.75)";
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.restore();
+          }
+
           drawStrobeGear(
             ctx,
             gx,
@@ -338,21 +351,49 @@
           ctx.fill();
 
           if (isPlaying) {
+            if (gear.aligned && !gear.frozen) {
+              ctx.fillStyle = "#ffe27a";
+              ctx.font = "700 11px system-ui, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillText("READY! [F]", gx, gateY - 8);
+            }
+
             ctx.fillStyle = gear.frozen
               ? "#9ef0ff"
               : gear.aligned
                 ? "#ffe27a"
-                : "rgba(220, 208, 184, 0.7)";
+                : "rgba(220, 208, 184, 0.78)";
             ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "top";
             ctx.fillText(
-              gear.frozen ? "LOCKED" : `${gear.hz.toFixed(1)}Hz`,
+              gear.frozen ? "FROZEN ✓" : `${gear.hz.toFixed(1)}Hz`,
               gx,
               gy + radius + 6
             );
           }
         });
+      }
+
+      // Helpful on-screen prompt when gears remain and none are aligned yet
+      if (
+        isPlaying &&
+        !this.feedback &&
+        !this.hasAnyAligned() &&
+        this.gears.some((g) => !g.frozen)
+      ) {
+        ctx.save();
+        ctx.fillStyle = "rgba(245, 222, 179, 0.85)";
+        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(
+          "Tune Strobe [Q]/[E] to match a gear's Hz, then press [F] to freeze",
+          width * 0.5,
+          rackY - radius - 22
+        );
+        ctx.restore();
       }
 
       // Floating stroboscope feedback

@@ -7,8 +7,8 @@
     constructor() {
       this.phase = 0;
       this.angle = 0;
-      this.maxAngle = 0.56; // ~32 degrees each side
-      this.baseFrequency = 2.35; // rad/s
+      this.maxAngle = 0.54; // ~31 degrees each side
+      this.baseFrequency = 1.9; // rad/s
       this.frequency = this.baseFrequency;
 
       this.score = 0;
@@ -50,7 +50,7 @@
     isPlayerInRange(player, width, height) {
       if (!player || !player.initialized) return false;
       const anchor = this.getAnchor(width, height);
-      const maxDist = Math.max(95, width * 0.16);
+      const maxDist = Math.max(120, width * 0.19);
       return Math.abs(player.x - anchor.x) <= maxDist;
     }
 
@@ -68,8 +68,8 @@
       }
 
       const absAngle = Math.abs(this.angle);
-      const perfectThreshold = 0.085;
-      const goodThreshold = 0.21;
+      const perfectThreshold = 0.13;
+      const goodThreshold = 0.28;
 
       this.cooldown = 0.28;
 

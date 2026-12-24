@@ -80,7 +80,9 @@ body {
 }
 
 .menu-panel--wide {
-  width: min(92vw, 480px);
+  width: min(94vw, 560px);
+  max-height: 90dvh;
+  overflow-y: auto;
 }
 
 .title-crest {
@@ -138,6 +140,22 @@ body {
   background: #2f2116;
   border: 1px solid #8a642e;
   border-radius: 4px;
+  color: #f5deb3;
+}
+
+.instructions-list code {
+  padding: 1px 5px;
+  font-size: 0.82rem;
+  background: rgba(16, 11, 8, 0.7);
+  border-radius: 3px;
+  color: #ffe27a;
+}
+
+.instructions-goal {
+  padding: 8px 12px;
+  background: rgba(245, 196, 81, 0.12);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 6px;
   color: #f5deb3;
 }
 
